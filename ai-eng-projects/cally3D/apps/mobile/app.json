@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Cally3D",
+    "slug": "cally3d",
+    "scheme": "cally3d",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
