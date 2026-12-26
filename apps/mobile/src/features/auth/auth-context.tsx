@@ -8,7 +8,7 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 
-import { supabase } from "../../lib/supabase";
+import { supabase, supabaseConfigError } from "../../lib/supabase";
 import { queryClient } from "../../lib/query-client";
 
 interface AuthState {
@@ -30,6 +30,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     let active = true;
+    if (supabaseConfigError) {
+      setError(supabaseConfigError);
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
