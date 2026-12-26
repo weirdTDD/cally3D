@@ -12,3 +12,11 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 *.py[cod]
+.vscode
+
+
+# Frontend Local project reference documents
+/project-context/
+/docs/post-pull-assessment.md
+/docs/testing/
+/mike-notes.md

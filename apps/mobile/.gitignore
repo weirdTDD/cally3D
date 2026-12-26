@@ -5,3 +5,10 @@
 expo-env.d.ts
 # @end expo-cli
 .env
+
+
+# Frontend Local project reference documents
+/project-context/
+/docs/post-pull-assessment.md
+/docs/testing/
+/mike-notes.md
