@@ -4,7 +4,7 @@ Cally3D is an individual-centred platform for personal records, deliberate shari
 
 ## What is implemented
 
-- Expo / React Native mobile application with email registration, sign-in, session persistence, password reset and protected routes.
+- Expo / React Native mobile application with email registration, sign-in, session persistence, password reset email requests and protected routes.
 - FastAPI `/api/v1` backend that validates access tokens through Supabase Auth and uses the caller's token for all PostgREST data access.
 - Initial Supabase migration for profiles, one personal workspace per user and private text journal entries, with Row Level Security.
 - Journal create, list, read, edit and delete operations, plus mobile home/timeline screens.
@@ -42,16 +42,41 @@ docs/
 - Supabase CLI (local Supabase CLI is optional when using a hosted project).
 - A Supabase project with Auth enabled. Local development uses Docker through `supabase start`.
 
-## Environment
+## Reproduce the locked development environment
+
+Run each block from the repository root. These checks need no Supabase credentials. Use a clean shell without live Supabase settings for the mocked backend tests.
+
+Install backend development dependencies and check the API against `apps/api/uv.lock`.
+
+```bash
+cd apps/api
+uv sync --locked --extra dev
+uv run --locked --extra dev pytest
+uv run --locked --extra dev ruff check app tests
+```
+
+Install mobile dependencies from `apps/mobile/package-lock.json` and check TypeScript and Expo compatibility.
+
+```bash
+cd apps/mobile
+npm ci --no-audit --no-fund
+npm run typecheck
+npx expo install --check
+```
+
+`npm ci` replaces the local `node_modules` directory. Run `npm audit` separately for a registry advisory report. If a lockfile check fails, investigate the mismatch before changing versions. Review intentional dependency updates together with their manifest and lockfile diffs.
+
+See the [development baseline](docs/testing/baseline.md) for recorded results and outstanding checks. The API tests use a mocked Supabase HTTP boundary. Verify RLS separately with two real user tokens against an isolated local or staging database.
+
+## Environment for running the app
 
 Copy `.env.example` to `.env` at the project root and provide the Supabase project URL and public anon/publishable key. These are client-public values; do not put a service-role key or OpenAI key in the mobile environment.
 
-For local Supabase:
+For local Supabase, start the stack and check its status. Use an isolated development database with the [workspace migration](supabase/migrations/20261224000100_personal_workspace_journal.sql) applied. A database reset can erase local data and is unnecessary for the mocked checks.
 
 ```bash
 supabase start
 supabase status
-supabase db reset
 ```
 
 Use the local API URL and anon key printed by `supabase status` in `.env`. For a physical device, use your development machine's LAN address for `EXPO_PUBLIC_API_URL` (and the reachable local Supabase URL); `localhost` on a phone refers to the phone.
@@ -60,43 +85,24 @@ Use the local API URL and anon key printed by `supabase status` in `.env`. For a
 
 ```bash
 cd apps/api
-uv sync --extra dev
 set -a
 source ../../.env
 set +a
-uv run uvicorn app.main:app --reload
+uv run --locked --extra dev uvicorn app.main:app --reload
 ```
 
 The API listens on `http://localhost:8000`. Health: `GET /health`; OpenAPI: `http://localhost:8000/docs`.
 
 ## Run the mobile app
 
-From `apps/mobile`, install its package dependencies. Expo loads `EXPO_PUBLIC_*` values from that app directory's `.env`, so copy the root example and enter the same public Supabase values plus the API URL:
+After the locked setup, create `apps/mobile/.env` if absent. Use only the three `EXPO_PUBLIC_*` variables listed in the root example. Set the public Supabase URL, public anon key and reachable API URL before starting Expo.
 
 ```bash
 cd apps/mobile
-cp ../../.env.example .env
-npm install
 npm run start
 ```
 
-Use the Expo Go-compatible features for this first slice; SecureStore may require a development build depending on the target Expo client and environment. The app persists Supabase sessions in Expo SecureStore.
-
-## Checks
-
-```bash
-cd apps/api
-uv sync --extra dev
-uv run pytest
-uv run ruff check app tests
-```
-
-```bash
-cd apps/mobile
-npm run typecheck
-```
-
-Backend tests use a mocked Supabase HTTP boundary and verify API behavior. They do **not** substitute for running the migration and testing PostgreSQL RLS with two real Supabase accounts. Complete that integration/security check against local or staging Supabase before treating authorization as verified.
+Use the Expo Go-compatible features for this first slice; SecureStore may require a development build depending on the target Expo client and environment. Native builds persist Supabase sessions in Expo SecureStore. Web builds use the Supabase SDK’s default storage.
 
 ## Data privacy and next milestone
 
