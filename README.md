@@ -37,6 +37,7 @@ docs/
 ## Prerequisites
 
 - Python 3.11 or newer.
+- uv.
 - Node.js compatible with Expo SDK 53 and npm.
 - Supabase CLI (local Supabase CLI is optional when using a hosted project).
 - A Supabase project with Auth enabled. Local development uses Docker through `supabase start`.
@@ -59,13 +60,11 @@ Use the local API URL and anon key printed by `supabase status` in `.env`. For a
 
 ```bash
 cd apps/api
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
+uv sync --extra dev
 set -a
 source ../../.env
 set +a
-uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
 ```
 
 The API listens on `http://localhost:8000`. Health: `GET /health`; OpenAPI: `http://localhost:8000/docs`.
@@ -87,9 +86,9 @@ Use the Expo Go-compatible features for this first slice; SecureStore may requir
 
 ```bash
 cd apps/api
-python -m pip install -e '.[dev]'
-pytest
-ruff check app tests
+uv sync --extra dev
+uv run pytest
+uv run ruff check app tests
 ```
 
 ```bash
