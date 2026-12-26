@@ -55,14 +55,17 @@ uv run --locked --extra dev pytest
 uv run --locked --extra dev ruff check app tests
 ```
 
-Install mobile dependencies from `apps/mobile/package-lock.json` and check TypeScript and Expo compatibility.
+Install mobile dependencies from `apps/mobile/package-lock.json`, run the component tests and check TypeScript and Expo compatibility.
 
 ```bash
 cd apps/mobile
 npm ci --no-audit --no-fund
+npm test -- --runInBand
 npm run typecheck
-npx expo install --check
+EXPO_NO_DOTENV=1 npx expo install --check
 ```
+
+The journal form tests exercise validation, saving and editing with a fresh query cache per test. They mock API requests and navigation, so they require no account, running backend or device. Run just this suite with `npm test -- --runInBand EntryForm` from `apps/mobile`.
 
 `npm ci` replaces the local `node_modules` directory. Run `npm audit` separately for a registry advisory report. If a lockfile check fails, investigate the mismatch before changing versions. Review intentional dependency updates together with their manifest and lockfile diffs.
 
