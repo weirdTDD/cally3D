@@ -5,7 +5,7 @@ import { ActionButton, Notice, colors } from "../../src/components/ui";
 import { useAuth } from "../../src/features/auth/auth-context";
 
 export default function AppLayout() {
-  const { user, loading, error, retry } = useAuth();
+  const { user, scope, loading, error, retry } = useAuth();
   if (loading) {
     return (
       <View style={{ alignItems: "center", backgroundColor: colors.background, flex: 1, justifyContent: "center" }}>
@@ -22,5 +22,5 @@ export default function AppLayout() {
     );
   }
   if (!user) return <Redirect href="/(auth)/login" />;
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <Stack key={scope?.version} screenOptions={{ headerShown: false }} />;
 }
