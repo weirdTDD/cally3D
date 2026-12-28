@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ActionButton, Field, Heading, Notice, Page } from "../../components/ui";
+import { useAuth } from "../auth/auth-context";
 import { useSaveEntry } from "./queries";
 
 const schema = z.object({
@@ -22,6 +23,7 @@ export function EntryForm({
   initialTitle?: string;
   initialBody?: string;
 }) {
+  const { scope } = useAuth();
   const mutation = useSaveEntry();
   const {
     control,
@@ -40,7 +42,7 @@ export function EntryForm({
   const save = handleSubmit(async (values) => {
     try {
       await mutation.mutateAsync({ ...values, id: entryId });
-      router.back();
+      if (scope && !scope.signal.aborted) router.back();
     } catch {
       // Mutation error is rendered below without discarding the form values.
     }

@@ -9,6 +9,9 @@ import { apiRequest } from "../lib/api-client";
 jest.mock("../lib/api-client", () => ({ apiRequest: jest.fn() }));
 jest.mock("expo-router", () => ({ router: { back: jest.fn() } }));
 
+const mockScope = { userId: "A", version: 1, signal: new AbortController().signal };
+jest.mock("../features/auth/auth-context", () => ({ useAuth: () => ({ scope: mockScope }) }));
+
 const save = jest.mocked(apiRequest);
 
 // React Query delivers mutation notifications outside the press event.
@@ -55,7 +58,7 @@ describe("EntryForm", () => {
 
     await waitFor(() => expect(router.back).toHaveBeenCalled());
     expect(save).toHaveBeenCalledTimes(1);
-    expect(save).toHaveBeenCalledWith("/api/v1/journal-entries", {
+    expect(save).toHaveBeenCalledWith("/api/v1/journal-entries", mockScope, {
       method: "POST",
       body: JSON.stringify({ title: "Site visit", body: "Checked the entrance." }),
     });
